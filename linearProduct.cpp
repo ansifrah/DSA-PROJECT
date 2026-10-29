@@ -19,6 +19,11 @@ void sortByRating(vector<Product> &p, bool reverse)
     RandomisedQuickSort(p, false, reverse);
 }
 
+void RemoveProduct(Product pro)
+{
+    product.erase(find(product.begin(),product.end(),pro));
+}
+
 vector<Product> RangeSearchProduct(double min, double max, bool HighToLow, bool SearchByPrice)
 {
     vector<Product> product_copy = product;
