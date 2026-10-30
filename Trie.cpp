@@ -125,23 +125,3 @@ public:
         collectWords(prefixNode, prefix);
     }
 };
-// int main() {
-
-//     TrieNode* root = new TrieNode();
-
-//     insertIntoTrie(root, "Laptop");
-//     insertIntoTrie(root, "Lapdesk");
-//     insertIntoTrie(root, "Lamp");
-//     insertIntoTrie(root, "Mouse");
-//     insertIntoTrie(root, "Monitor");
-//     insertIntoTrie(root, "Keyboard");
-
-//     string prefix;
-
-//     cout << "Enter product prefix: ";
-//     cin >> prefix;
-
-//     searchByPrefix(root, prefix);
-
-//     return 0;
-// }
