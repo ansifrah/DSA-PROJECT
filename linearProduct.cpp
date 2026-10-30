@@ -4,9 +4,9 @@
 
 vector<Product> product;
 
-void insertProductLinear(Product pro)
+void insertProductLinear(Product* pro)
 {
-    product.push_back(pro);
+    product.push_back(*pro);
 }
 
 void sortByPrice(vector<Product> &p, bool reverse)
