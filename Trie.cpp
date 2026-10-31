@@ -1,127 +1,100 @@
+#include "Trie.hpp"
+#include "product.hpp"
 #include <iostream>
-#include <string>
+
 using namespace std;
 
-struct Node
+Node::Node() : isEndOfWord(false)
 {
-    Node *children[26];
-    bool isEndOfWord;
-
-    Node()
+    for (Node *&child : children)
     {
-        isEndOfWord = false;
-
-        for (int i = 0; i < 26; i++)
-        {
-            children[i] = nullptr;
-        }
+        child = nullptr;
     }
+}
 
-    bool containsKey(char k)
-    {
-        return children[k - 'a'] != nullptr;
-    }
-
-    void put(char k, Node *N)
-    {
-        children[k - 'a'] = N;
-    }
-
-    Node *get(char k)
-    {
-        return children[k - 'a'];
-    }
-};
-
-class Trie
+bool Node::containsKey(char k)
 {
-private:
-    Node *root;
+    return children[k - 'a'] != nullptr;
+}
 
-public:
-    Trie()
+void Node::put(char k, Node *N)
+{
+    children[k - 'a'] = N;
+}
+
+Node *Node::get(char k)
+{
+    return children[k - 'a'];
+}
+
+Trie::Trie() : root(new Node()) {}
+
+void Trie::insertIntoTrie(string name)
+{
+    Node *current = root;
+
+    for (char ch : name)
     {
-        root = new Node();
+        if (!current->containsKey(ch))
+        {
+            current->put(ch, new Node());
+        }
+
+        current = current->get(ch);
     }
 
-    void insertIntoTrie(string name)
+    current->isEndOfWord = true;
+}
+
+Node *Trie::findPrefixNode(string prefix)
+{
+    Node *current = root;
+
+    for (char ch : prefix)
     {
-
-        Node *current = root;
-
-        for (char ch : name)
+        if (!current->containsKey(ch))
         {
-
-            if (!current->containsKey(ch))
-            {
-                current->put(ch, new Node());
-            }
-
-            current = current->get(ch);
+            return nullptr;
         }
 
-        current->isEndOfWord = true;
+        current = current->get(ch);
     }
 
-    Node *findPrefixNode(string prefix)
+    return current;
+}
+
+void Trie::collectWords(Node *node, string currentWord)
+{
+    if (node == nullptr)
     {
-
-        Node *current = root;
-
-        for (char ch : prefix)
-        {
-
-            if (!current->containsKey(ch))
-            {
-                return nullptr;
-            }
-
-            current = current->get(ch);
-        }
-
-        return current;
+        return;
     }
 
-    void collectWords(Node *node, string currentWord)
+    if (node->isEndOfWord)
     {
-
-        if (node == nullptr)
-        {
-            return;
-        }
-
-        if (node->isEndOfWord)
-        {
-            cout << currentWord << endl;
-        }
-
-        for (int i = 0; i < 26; i++)
-        {
-
-            if (node->children[i] != nullptr)
-            {
-
-                char ch = 'a' + i;
-
-                collectWords(
-                    node->children[i],
-                    currentWord + ch);
-            }
-        }
+        cout << GetProduct(currentWord)->name << endl;
     }
 
-    void searchByPrefix(string prefix)
+    for (int i = 0; i < 26; i++)
     {
-
-        Node *prefixNode = findPrefixNode(prefix);
-
-        if (prefixNode == nullptr)
+        if (node->children[i] != nullptr)
         {
-            cout << "No matching products found.\n";
-            return;
+            char ch = 'a' + i;
+            collectWords(node->children[i], currentWord + ch);
         }
-
-        cout << "Matching products:\n";
-        collectWords(prefixNode, prefix);
     }
-};
+}
+
+void Trie::searchByPrefix(string prefix)
+{
+    Node *prefixNode = findPrefixNode(prefix);
+
+    if (prefixNode == nullptr)
+    {
+        cout << "No matching products found.\n";
+        return;
+    }
+
+    cout << "Matching products:\n";
+    collectWords(prefixNode, prefix);
+}
