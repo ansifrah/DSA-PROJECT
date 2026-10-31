@@ -1,27 +1,34 @@
 #include "product.hpp"
-#include <algorithm>
-#include <cctype>
+#include "Trie.hpp"
 
 Trie T;
 
+string normalizeProductKey(const string &name)
+{
+    string key;
+    key.reserve(name.size());
+
+    for (char ch : name)
+    {
+        if (ch >= 'A' && ch <= 'Z')
+        {
+            key += static_cast<char>(ch - 'A' + 'a');
+        }
+        else if (ch >= 'a' && ch <= 'z')
+        {
+            key += ch;
+        }
+    }
+
+    return key;
+}
+
 void insertProductTrie(Product *p)
 {
-
-    // Remove all whitespaces
-    string productName = p->name;
-    productName.erase(remove_if(productName.begin(), productName.end(),
-                                [](unsigned char c)
-                                { return isspace(c); }),
-                      productName.end());
-
-    // Convert to lowercase
-    transform(productName.begin(), productName.end(), productName.begin(),
-              [](unsigned char c)
-              { return tolower(c); });
-    T.insertIntoTrie(productName);
+    T.insertIntoTrie(normalizeProductKey(p->name));
 }
 
 void searchProductTrie(string prefix)
 {
-    T.searchByPrefix(prefix);
+    T.searchByPrefix(normalizeProductKey(prefix));
 }
