@@ -1,4 +1,4 @@
-#include "product.hpp"
+#include "Hash.hpp"
 
 namespace
 {

@@ -1,4 +1,5 @@
 #include "product.hpp"
+#include "Hash/Hash.hpp"
 
 Product *searchProduct(int id)
 {

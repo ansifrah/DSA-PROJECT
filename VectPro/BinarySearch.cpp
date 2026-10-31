@@ -1,4 +1,4 @@
-#include "product.hpp"
+#include "VectPro.hpp"
 #include <utility>
 
 pair<bool,int> BinarySearch(const vector<Product> &p, double key, bool searchByRating)

@@ -1,4 +1,3 @@
-#include "product.hpp"
 #include "Trie.hpp"
 
 Trie T;

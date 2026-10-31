@@ -1,5 +1,7 @@
 #include "product.hpp"
 #include "mapNameToId.hpp"
+#include "Hash/Hash.hpp"
+#include "Trie/Trie.hpp"
 #include <unordered_map>
 
 unordered_map<string, int> NameToId;

@@ -1,4 +1,4 @@
-#include "product.hpp"
+#include "VectPro.hpp"
 #include <vector>
 #include <algorithm>
 

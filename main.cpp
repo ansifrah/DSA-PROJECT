@@ -2,6 +2,8 @@
 #include <iomanip>
 #include <limits>
 #include "product.hpp"
+#include "Hash/Hash.hpp"
+#include "VectPro/VectPro.hpp"
 
 void printProducts(const std::string &filterName, const vector<Product> &products)
 {
