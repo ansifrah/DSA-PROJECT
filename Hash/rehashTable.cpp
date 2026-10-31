@@ -1,4 +1,4 @@
-#include "product.hpp"
+#include "Hash.hpp"
 #include <utility>
 
 void Rehash(HashTable &T)

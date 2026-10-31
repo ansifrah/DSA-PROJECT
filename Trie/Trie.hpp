@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../product.hpp"
 #include <string>
 
 struct Node
@@ -25,3 +26,6 @@ public:
     void collectWords(Node *node, std::string currentWord);
     void searchByPrefix(std::string prefix);
 };
+
+void insertProductTrie(Product *product);
+std::string normalizeProductKey(const std::string &name);

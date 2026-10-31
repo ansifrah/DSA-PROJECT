@@ -1,5 +1,4 @@
 #include "Trie.hpp"
-#include "product.hpp"
 #include <iostream>
 
 using namespace std;
