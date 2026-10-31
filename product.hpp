@@ -39,3 +39,5 @@ void RandomisedQuickSort(vector<Product> &p, int l, int r, bool SortByPrice, boo
 void RandomisedQuickSort(vector<Product> &p, bool SortByPrice, bool rev);
 Product *GetProduct(const string &name);
 string normalizeProductKey(const string &name);
+Product *searchProduct(int id);
+Product *searchProduct(string name);
