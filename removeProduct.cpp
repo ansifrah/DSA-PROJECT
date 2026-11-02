@@ -4,7 +4,8 @@
 
 void removeProduct(Product *product)
 {
-    removeProductHash(product);
-    removeProductTrie(product);
-    removeProductVect(product);
+    Product productToRemove = *product;
+    removeProductTrie(&productToRemove);
+    removeProductVect(&productToRemove);
+    removeProductHash(&productToRemove);
 }
