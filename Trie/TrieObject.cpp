@@ -27,6 +27,11 @@ void insertProductTrie(Product *p)
     T.insertIntoTrie(normalizeProductKey(p->name));
 }
 
+void removeProductTrie(Product *p)
+{
+    T.removeProductTrie(p);
+}
+
 void searchProductTrie(string prefix)
 {
     T.searchByPrefix(normalizeProductKey(prefix));

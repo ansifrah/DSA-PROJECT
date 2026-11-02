@@ -7,7 +7,8 @@
 
 void printProducts(const std::string &filterName, const vector<Product> &products)
 {
-    std::cout << "\n" << filterName << " (" << products.size() << " products)\n";
+    std::cout << "\n"
+              << filterName << " (" << products.size() << " products)\n";
     std::cout << "ID\tName\t\tPrice\n";
     for (const Product &item : products)
     {
@@ -88,9 +89,9 @@ int main()
 
     std::cout << "Inserted " << (sizeof(inventory) / sizeof(inventory[0]))
               << " products.\n";
-    printProducts("Budget: $0-$100", RangeSearchProduct(0, 100,false,true));
-    printProducts("Mid-range: over $100 up to $500", RangeSearchProduct(100.01, 500,false,true));
-    printProducts("Premium: over $500 up to $1,500", RangeSearchProduct(500.01, 1500,false,true));
+    printProducts("Budget: $0-$100", RangeSearchProduct(0, 100, false, true));
+    printProducts("Mid-range: over $100 up to $500", RangeSearchProduct(100.01, 500, false, true));
+    printProducts("Premium: over $500 up to $1,500", RangeSearchProduct(500.01, 1500, false, true));
     Product *product = searchProductHash(1090);
     if (product != nullptr)
     {
@@ -100,7 +101,4 @@ int main()
     {
         std::cout << "\nProduct with ID 1090 was not found in the hash table.\n";
     }
-    
-    // printProducts("High-end: over $1,500",
-    //               BsearchProductByPrice(1500.01, std::numeric_limits<double>::max()));
 }

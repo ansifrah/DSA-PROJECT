@@ -3,6 +3,49 @@
 
 using namespace std;
 
+namespace
+{
+bool removeWord(Node *node, const string &word, size_t depth)
+{
+    if (depth == word.size())
+    {
+        if (!node->isEndOfWord)
+        {
+            return false;
+        }
+
+        node->isEndOfWord = false;
+    }
+    else
+    {
+        const size_t childIndex = word[depth] - 'a';
+        Node *child = node->children[childIndex];
+        if (child == nullptr || !removeWord(child, word, depth + 1))
+        {
+            return false;
+        }
+
+        delete child;
+        node->children[childIndex] = nullptr;
+    }
+
+    if (node->isEndOfWord)
+    {
+        return false;
+    }
+
+    for (Node *child : node->children)
+    {
+        if (child != nullptr)
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+}
+
 Node::Node() : isEndOfWord(false)
 {
     for (Node *&child : children)
@@ -96,4 +139,10 @@ void Trie::searchByPrefix(string prefix)
 
     cout << "Matching products:\n";
     collectWords(prefixNode, prefix);
+}
+
+void Trie::removeProductTrie(Product *product)
+{
+    const string key = normalizeProductKey(product->name);
+    removeWord(root, key, 0);
 }

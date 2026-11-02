@@ -23,4 +23,5 @@ pair<bool,int> BinarySearch(const vector<Product> &p, double key, bool searchByR
         }
     }
     return {false, low - 1};
+    //The pair's first defines whether the key in present or not
 }

@@ -20,9 +20,10 @@ public:
     int hash_func(int x);
     void Set(Product product);
     Product *Get(int key);
-    void Remove(Product product);
+    void removeProductHash(Product *product);
 };
 
 void Rehash(HashTable &T);
 void insertProductHash(Product *product);
+void removeProductHash(Product *product);
 Product *searchProductHash(int id);

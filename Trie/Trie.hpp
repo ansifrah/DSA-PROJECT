@@ -22,10 +22,13 @@ private:
 public:
     Trie();
     void insertIntoTrie(std::string name);
+    void removeProductTrie(Product *product);
     Node *findPrefixNode(std::string prefix);
     void collectWords(Node *node, std::string currentWord);
     void searchByPrefix(std::string prefix);
 };
 
 void insertProductTrie(Product *product);
+void removeProductTrie(Product *product);
+void searchProductTrie(string prefix);
 std::string normalizeProductKey(const std::string &name);
