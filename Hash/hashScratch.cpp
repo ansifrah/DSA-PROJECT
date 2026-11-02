@@ -54,9 +54,9 @@ Product *HashTable::Get(int key)
     return nullptr;
 }
 
-void HashTable::Remove(Product product)
+void HashTable::removeProductHash(Product *product)
 {
-    int key = product.id;
+    int key = product->id;
     auto &list = chain[hash_func(key)];
     for (auto it = list.begin(); it != list.end(); ++it)
     {

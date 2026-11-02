@@ -19,8 +19,9 @@ struct Product
     }
 };
 
-Product *createProduct(int id, string name, double price, double rating, int quantity);//remain
-void insert(int id, std::string name, double price, double rating, int quantity);//remain
-Product *GetProduct(const string &name);//remain
-Product *searchProduct(int id);//remain
-Product *searchProduct(string name);//remain
+Product *createProduct(int id, string name, double price, double rating, int quantity);
+void insert(int id, std::string name, double price, double rating, int quantity);
+void removeProduct(Product *product);
+Product *GetProduct(const string &name);
+Product *searchProduct(int id);
+Product *searchProduct(string name);

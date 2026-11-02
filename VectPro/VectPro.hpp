@@ -4,6 +4,7 @@
 
 pair<bool, int> BinarySearch(const vector<Product> &p, double key, bool searchByRating = false);
 void insertProductLinear(Product *product);
+void removeProductVect(Product *pro);
 void sortByPrice(vector<Product> &p, bool reverse);
 void sortByRating(vector<Product> &p, bool reverse);
 vector<Product> RangeSearchProduct(double min, double max, bool HighToLow, bool SearchByPrice);
