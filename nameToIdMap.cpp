@@ -14,10 +14,12 @@ void mapNameToId(Product *p)
 
 int GetId(const string &name)
 {
-    return NameToId[name];
+    auto it = NameToId.find(normalizeProductKey(name));
+    return it == NameToId.end() ? -1 : it->second;
 }
 
 Product *GetProduct(const string &name)
 {
-    return searchProductHash(GetId(name));
+    auto it = NameToId.find(normalizeProductKey(name));
+    return it == NameToId.end() ? nullptr : searchProductHash(it->second);
 }
