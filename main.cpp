@@ -4,6 +4,8 @@
 #include "product.hpp"
 #include "Hash/Hash.hpp"
 #include "VectPro/VectPro.hpp"
+#include "OrderManager.h"
+#include "Trie/Trie.hpp"
 
 void printProducts(const std::string &filterName, const vector<Product> &products)
 {
@@ -86,19 +88,215 @@ int main()
     {
         insert(item.id, item.name, item.price, item.rating, item.quantity);
     }
+    OrderManager orderManager;
 
-    std::cout << "Inserted " << (sizeof(inventory) / sizeof(inventory[0]))
-              << " products.\n";
-    printProducts("Budget: $0-$100", RangeSearchProduct(0, 100, false, true));
-    printProducts("Mid-range: over $100 up to $500", RangeSearchProduct(100.01, 500, false, true));
-    printProducts("Premium: over $500 up to $1,500", RangeSearchProduct(500.01, 1500, false, true));
-    Product *product = searchProductHash(1090);
-    if (product != nullptr)
-    {
-        printProduct(*product);
+    const string ADMIN_PASSWORD = "admin123";
+    int roleChoice;
+    bool isAdmin = false;
+
+    cout << "\n=== Welcome ===\n";
+    cout << "1. Admin\n";
+    cout << "2. Customer\n";
+    cout << "Choose your role: ";
+    cin >> roleChoice;
+
+    if (roleChoice == 1) {
+       string password;
+
+       cout << "Enter admin password: ";
+       cin >> password;
+
+       if (password != ADMIN_PASSWORD) {
+         cout << "Incorrect password. Exiting.\n";
+         return 0;
+     }
+
+     isAdmin = true;
+    } else if (roleChoice != 2) {
+       cout << "Invalid role selection. Exiting.\n";
+       return 0;
     }
-    else
-    {
-        std::cout << "\nProduct with ID 1090 was not found in the hash table.\n";
+    int choice;
+
+    do {
+     if (isAdmin) {
+      cout << "\n=== Admin Menu ===\n";
+      cout << "4. Set product stock\n";
+      cout << "7. Process next normal order\n";
+      cout << "8. Process highest-priority express order\n";
+      cout << "9. Check product stock\n";
+     } else {
+       cout << "\n=== Customer Menu ===\n";
+       cout << "1. View products\n";
+       cout << "2. Search product by ID\n";
+       cout << "3. Search products by name prefix\n";
+       cout << "5. Place normal order\n";
+       cout << "6. Place express order\n";
+      }
+
+    cout << "0. Exit\n";
+    cout << "Choose an option: ";
+    cin >> choice;
+
+    bool allowed = (choice == 0);
+
+    if (isAdmin) {
+       allowed = allowed || choice == 4 || choice == 7 ||
+              choice == 8 || choice == 9;
+    } else {
+        allowed = allowed || choice == 1 || choice == 2 ||
+              choice == 3 || choice == 5 || choice == 6;
     }
+
+    if (!allowed) {
+       cout << "That option is not available for this role.\n";
+       continue;
+    }
+
+
+     switch (choice) {
+        case 0:
+            cout << "Exiting the program.\n";
+            break;
+        case 1: {
+           vector<Product> allProducts =
+            RangeSearchProduct(0, 100000, false, true);
+
+           printProducts("All products, sorted by price", allProducts);
+           break;
+        }
+        case 2: {
+            int productId;
+
+            cout << "Enter product ID: ";
+            cin >> productId;
+
+            Product* foundProduct = searchProductHash(productId);
+
+            if (foundProduct != nullptr) {
+                printProduct(*foundProduct);
+            } else {
+                cout << "Product not found.\n";
+            }
+
+            break;
+        }
+        case 3: {
+            string prefix;
+
+         cout << "Enter the beginning of a product name: ";
+         cin >> prefix;
+
+         searchProductTrie(prefix);
+         break;
+        }
+
+        case 4: {
+            int productId;
+            int quantity;
+
+            cout << "Enter product ID: ";
+            cin >> productId;
+
+            cout << "Enter new stock quantity: ";
+            cin >> quantity;
+
+            orderManager.setStock(productId, quantity);
+            break;
+        }
+        case 5: {
+            Order normalOrder;
+            int itemCount;
+
+            cout << "Enter order ID: ";
+            cin >> normalOrder.orderId;
+
+            cout << "Enter customer name (one word): ";
+            cin >> normalOrder.customerName;
+
+            cout << "How many different products are in this order? ";
+            cin >> itemCount;
+
+            if (itemCount <= 0) {
+               cout << "An order must contain at least one product.\n";
+               break;
+            }
+
+            for (int i = 0; i < itemCount; i++) {
+               int productId;
+               int quantity;
+
+               cout << "Enter product ID: ";
+               cin >> productId;
+
+               cout << "Enter quantity: ";
+               cin >> quantity;
+
+               normalOrder.items.push_back({productId, quantity});
+            }
+
+          orderManager.placeNormalOrder(normalOrder);
+          break;
+        }
+        case 6: {
+           Order expressOrder;
+           int itemCount;
+
+           expressOrder.isExpress = true;
+
+           cout << "Enter order ID: ";
+           cin >> expressOrder.orderId;
+
+           cout << "Enter customer name (one word): ";
+           cin >> expressOrder.customerName;
+
+           cout << "Enter express priority (higher number = sooner): ";
+           cin >> expressOrder.expressPriority;
+
+           cout << "How many different products are in this order? ";
+           cin >> itemCount;
+
+           if (itemCount <= 0) {
+              cout << "An order must contain at least one product.\n";
+              break;
+            }
+
+           for (int i = 0; i < itemCount; i++) {
+              int productId;
+              int quantity;
+
+              cout << "Enter product ID: ";
+              cin >> productId;
+
+              cout << "Enter quantity: ";
+              cin >> quantity;
+
+              expressOrder.items.push_back({productId, quantity});
+            }
+
+          orderManager.placeExpressOrder(expressOrder);
+          break;
+        }
+        case 7:
+          orderManager.processNextNormalOrder();
+          break;
+        case 8:
+          orderManager.processNextExpressOrder();
+          break;
+        case 9: {
+             int productId;
+
+             cout << "Enter product ID: ";
+             cin >> productId;
+
+             cout << "Available stock: "
+                  << orderManager.getStock(productId) << "\n";
+             break;
+        }
+        default:
+            cout << "We will connect this option next.\n";
+            break;
+    }
+
+  } while (choice != 0);
 }
