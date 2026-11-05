@@ -1,9 +1,11 @@
 #include <iostream>
 #include <iomanip>
 #include <limits>
+#include <sstream>
 #include "product.hpp"
 #include "Hash/Hash.hpp"
 #include "VectPro/VectPro.hpp"
+#include "ShoppingCart.hpp"
 
 void printProducts(const std::string &filterName, const vector<Product> &products)
 {
@@ -25,6 +27,139 @@ void printProduct(const Product &product)
               << "Price: $" << std::fixed << std::setprecision(2) << product.price << '\n'
               << "Rating: " << product.rating << '\n'
               << "Quantity: " << product.quantity << '\n';
+}
+
+bool readInteger(const std::string &prompt, int &value)
+{
+    std::string line;
+    while (true)
+    {
+        std::cout << prompt;
+        if (!std::getline(std::cin, line))
+        {
+            return false;
+        }
+
+        std::istringstream input(line);
+        std::string extra;
+        if ((input >> value) && !(input >> extra))
+        {
+            return true;
+        }
+        std::cout << "Please enter a valid whole number.\n";
+    }
+}
+
+void printInventory(const Product *inventory, std::size_t count)
+{
+    std::cout << "\nAvailable products\nID\tName\t\tPrice\t\tStock\n";
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        std::cout << inventory[i].id << '\t' << inventory[i].name << "\t\t$"
+                  << std::fixed << std::setprecision(2) << inventory[i].price
+                  << "\t\t" << inventory[i].quantity << '\n';
+    }
+}
+
+void printCartResult(CartResult result)
+{
+    switch (result)
+    {
+    case CartResult::Success:
+        std::cout << "Cart updated.\n";
+        break;
+    case CartResult::InvalidQuantity:
+        std::cout << "Quantity cannot be negative, and additions must be greater than zero.\n";
+        break;
+    case CartResult::InsufficientStock:
+        std::cout << "Requested quantity exceeds available stock.\n";
+        break;
+    case CartResult::ItemNotInCart:
+        std::cout << "That product is not in your cart.\n";
+        break;
+    case CartResult::NoChange:
+        std::cout << "The cart quantity is already set to that value.\n";
+        break;
+    }
+}
+
+void runCartQueries(const Product *inventory, std::size_t count)
+{
+    ShoppingCart cart;
+    std::cout << "\nShopping cart queries\n";
+    while (true)
+    {
+        std::cout << "\n1. Show products\n"
+                  << "2. Add product\n"
+                  << "3. Remove product\n"
+                  << "4. Set product quantity (0 removes it)\n"
+                  << "5. View cart\n"
+                  << "6. Undo\n"
+                  << "7. Redo\n"
+                  << "8. Exit\n";
+
+        int choice;
+        if (!readInteger("Choose an option: ", choice))
+        {
+            return;
+        }
+
+        int productId;
+        int quantity;
+        switch (choice)
+        {
+        case 1:
+            printInventory(inventory, count);
+            break;
+        case 2:
+            if (!readInteger("Product ID: ", productId) ||
+                !readInteger("Quantity to add: ", quantity))
+            {
+                return;
+            }
+            {
+                Product *product = searchProductHash(productId);
+                if (product == nullptr)
+                {
+                    std::cout << "Product not found.\n";
+                }
+                else
+                {
+                    printCartResult(cart.addProduct(*product, quantity));
+                }
+            }
+            break;
+        case 3:
+            if (!readInteger("Product ID to remove: ", productId))
+            {
+                return;
+            }
+            printCartResult(cart.removeProduct(productId));
+            break;
+        case 4:
+            if (!readInteger("Product ID: ", productId) ||
+                !readInteger("New quantity: ", quantity))
+            {
+                return;
+            }
+            printCartResult(cart.setQuantity(productId, quantity));
+            break;
+        case 5:
+            cart.display(std::cout);
+            break;
+        case 6:
+            std::cout << (cart.undo() ? "Undo completed.\n" : "Nothing to undo.\n");
+            break;
+        case 7:
+            std::cout << (cart.redo() ? "Redo completed.\n" : "Nothing to redo.\n");
+            break;
+        case 8:
+            return;
+        default:
+            std::cout << "Choose an option from 1 to 8.\n";
+            break;
+        }
+    }
 }
 
 int main()
@@ -101,4 +236,6 @@ int main()
     {
         std::cout << "\nProduct with ID 1090 was not found in the hash table.\n";
     }
+
+    runCartQueries(inventory, sizeof(inventory) / sizeof(inventory[0]));
 }

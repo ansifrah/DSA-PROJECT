@@ -12,4 +12,4 @@ void insert(int id, std::string name, double price, double rating, int quantity)
     insertProductLinear(product);
     insertProductTrie(product);
     delete product;
-}
+} 
