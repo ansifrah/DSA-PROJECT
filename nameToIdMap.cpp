@@ -12,6 +12,16 @@ void mapNameToId(Product *p)
     NameToId[name] = p->id;
 }
 
+void unmapNameToId(Product *p)
+{
+    const string name = normalizeProductKey(p->name);
+    auto it = NameToId.find(name);
+    if (it != NameToId.end() && it->second == p->id)
+    {
+        NameToId.erase(it);
+    }
+}
+
 int GetId(const string &name)
 {
     auto it = NameToId.find(normalizeProductKey(name));

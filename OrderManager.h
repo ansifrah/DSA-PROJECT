@@ -62,6 +62,42 @@ public:
 
     return true;
   }
+
+  void printPendingOrders() const {
+    queue<Order> normalCopy = normalOrders;
+    priority_queue<Order, vector<Order>, ExpressPriorityCompare> expressCopy = expressOrders;
+    bool foundAny = false;
+
+    cout << "Pending normal orders:\n";
+    while (!normalCopy.empty()) {
+        const Order& order = normalCopy.front();
+        cout << "  Order " << order.orderId << " for " << order.customerName << "\n";
+        for (const OrderItem& item : order.items) {
+            cout << "    Product ID: " << item.productId
+                 << ", Quantity: " << item.quantity << "\n";
+        }
+        normalCopy.pop();
+        foundAny = true;
+    }
+
+    cout << "Pending express orders (highest priority first):\n";
+    while (!expressCopy.empty()) {
+        const Order& order = expressCopy.top();
+        cout << "  Order " << order.orderId << " for " << order.customerName
+             << " (priority " << order.expressPriority << ")\n";
+        for (const OrderItem& item : order.items) {
+            cout << "    Product ID: " << item.productId
+                 << ", Quantity: " << item.quantity << "\n";
+        }
+        expressCopy.pop();
+        foundAny = true;
+    }
+
+    if (!foundAny) {
+        cout << "There are no pending orders.\n";
+    }
+  }
+
   void placeNormalOrder(const Order& order) {
     normalOrders.push(order);
     cout << "Normal order " << order.orderId

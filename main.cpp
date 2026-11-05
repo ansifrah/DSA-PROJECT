@@ -6,16 +6,27 @@
 #include "VectPro/VectPro.hpp"
 #include "OrderManager.h"
 #include "Trie/Trie.hpp"
+#include "Cart.hpp"
+#include "mapNameToId.hpp"
 
 void printProducts(const std::string &filterName, const vector<Product> &products)
 {
     std::cout << "\n"
               << filterName << " (" << products.size() << " products)\n";
-    std::cout << "ID\tName\t\tPrice\n";
+    std::cout << std::left << std::setw(8) << "ID"
+              << std::setw(34) << "Name"
+              << std::right << std::setw(13) << "Price"
+              << std::setw(10) << "Rating"
+              << std::setw(10) << "Stock" << '\n';
+    std::cout << std::string(75, '-') << '\n';
     for (const Product &item : products)
     {
-        std::cout << item.id << '\t' << item.name << "\t\t$"
-                  << std::fixed << std::setprecision(2) << item.price << '\n';
+        std::cout << std::left << std::setw(8) << item.id
+                  << std::setw(34) << item.name
+                  << std::right << '$' << std::setw(12)
+                  << std::fixed << std::setprecision(2) << item.price
+                  << std::setw(10) << item.rating
+                  << std::setw(10) << item.quantity << '\n';
     }
 }
 
@@ -89,6 +100,8 @@ int main()
         insert(item.id, item.name, item.price, item.rating, item.quantity);
     }
     OrderManager orderManager;
+    ShoppingCart cart;
+    int nextOrderId = 1;
 
     const string ADMIN_PASSWORD = "admin123";
     int roleChoice;
@@ -125,6 +138,10 @@ int main()
       cout << "7. Process next normal order\n";
       cout << "8. Process highest-priority express order\n";
       cout << "9. Check product stock\n";
+      cout << "20. View pending orders\n";
+      cout << "21. Add a product\n";
+      cout << "22. Remove a product\n";
+      cout << "23. Update a product\n";
      } else {
        cout << "\n=== Customer Menu ===\n";
        cout << "1. View products\n";
@@ -132,8 +149,16 @@ int main()
        cout << "3. Search products by name prefix\n";
        cout << "5. Place normal order\n";
        cout << "6. Place express order\n";
+       cout << "10. Add product to cart\n";
+       cout << "11. Remove product from cart\n";
+       cout << "12. View cart\n";
+       cout << "13. Undo cart change\n";
+       cout << "14. Redo cart change\n";
+       cout << "15. Search products by price range\n";
+       cout << "16. View products sorted by rating (high to low)\n";
       }
 
+    cout << "99. Switch role\n";
     cout << "0. Exit\n";
     cout << "Choose an option: ";
     cin >> choice;
@@ -142,15 +167,41 @@ int main()
 
     if (isAdmin) {
        allowed = allowed || choice == 4 || choice == 7 ||
-              choice == 8 || choice == 9;
+              choice == 8 || choice == 9 ||
+              (choice >= 20 && choice <= 23) || choice == 99;
     } else {
         allowed = allowed || choice == 1 || choice == 2 ||
-              choice == 3 || choice == 5 || choice == 6;
+              choice == 3 || choice == 5 || choice == 6 ||
+              (choice >= 10 && choice <= 16) || choice == 99;
     }
 
     if (!allowed) {
        cout << "That option is not available for this role.\n";
        continue;
+    }
+
+    if (choice == 99) {
+        int newRole;
+        cout << "Switch to: 1. Admin  2. Customer\nChoose a role: ";
+        cin >> newRole;
+
+        if (newRole == 1) {
+            string password;
+            cout << "Enter admin password: ";
+            cin >> password;
+            if (password == ADMIN_PASSWORD) {
+                isAdmin = true;
+                cout << "Admin role activated.\n";
+            } else {
+                cout << "Incorrect password. Your current role is unchanged.\n";
+            }
+        } else if (newRole == 2) {
+            isAdmin = false;
+            cout << "Customer role activated.\n";
+        } else {
+            cout << "Invalid role selection. Your current role is unchanged.\n";
+        }
+        continue;
     }
 
 
@@ -206,46 +257,39 @@ int main()
         }
         case 5: {
             Order normalOrder;
-            int itemCount;
 
-            cout << "Enter order ID: ";
-            cin >> normalOrder.orderId;
+            if (cart.empty()) {
+                cout << "Your cart is empty. Add products before placing an order.\n";
+                break;
+            }
+
+            normalOrder.orderId = nextOrderId++;
 
             cout << "Enter customer name (one word): ";
             cin >> normalOrder.customerName;
 
-            cout << "How many different products are in this order? ";
-            cin >> itemCount;
-
-            if (itemCount <= 0) {
-               cout << "An order must contain at least one product.\n";
-               break;
-            }
-
-            for (int i = 0; i < itemCount; i++) {
-               int productId;
-               int quantity;
-
-               cout << "Enter product ID: ";
-               cin >> productId;
-
-               cout << "Enter quantity: ";
-               cin >> quantity;
-
-               normalOrder.items.push_back({productId, quantity});
+            normalOrder.items = cart.getItems();
+            if (!orderManager.hasEnoughStock(normalOrder)) {
+                cout << "The cart has invalid quantities or insufficient stock. "
+                     << "Update it and try again.\n";
+                break;
             }
 
           orderManager.placeNormalOrder(normalOrder);
+          cart.clear();
           break;
         }
         case 6: {
            Order expressOrder;
-           int itemCount;
 
            expressOrder.isExpress = true;
 
-           cout << "Enter order ID: ";
-           cin >> expressOrder.orderId;
+           if (cart.empty()) {
+              cout << "Your cart is empty. Add products before placing an order.\n";
+              break;
+           }
+
+           expressOrder.orderId = nextOrderId++;
 
            cout << "Enter customer name (one word): ";
            cin >> expressOrder.customerName;
@@ -253,28 +297,15 @@ int main()
            cout << "Enter express priority (higher number = sooner): ";
            cin >> expressOrder.expressPriority;
 
-           cout << "How many different products are in this order? ";
-           cin >> itemCount;
-
-           if (itemCount <= 0) {
-              cout << "An order must contain at least one product.\n";
+           expressOrder.items = cart.getItems();
+           if (!orderManager.hasEnoughStock(expressOrder)) {
+              cout << "The cart has invalid quantities or insufficient stock. "
+                   << "Update it and try again.\n";
               break;
-            }
-
-           for (int i = 0; i < itemCount; i++) {
-              int productId;
-              int quantity;
-
-              cout << "Enter product ID: ";
-              cin >> productId;
-
-              cout << "Enter quantity: ";
-              cin >> quantity;
-
-              expressOrder.items.push_back({productId, quantity});
-            }
+           }
 
           orderManager.placeExpressOrder(expressOrder);
+          cart.clear();
           break;
         }
         case 7:
@@ -292,6 +323,184 @@ int main()
              cout << "Available stock: "
                   << orderManager.getStock(productId) << "\n";
              break;
+        }
+        case 20:
+            orderManager.printPendingOrders();
+            break;
+        case 21: {
+            int productId;
+            double price;
+            double rating;
+            int quantity;
+            string name;
+
+            cout << "Enter new product ID: ";
+            cin >> productId;
+            if (searchProductHash(productId) != nullptr) {
+                cout << "A product with that ID already exists.\n";
+                break;
+            }
+
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Enter product name: ";
+            getline(cin, name);
+            if (name.empty() || normalizeProductKey(name).empty()) {
+                cout << "Product name must contain letters.\n";
+                break;
+            }
+            if (GetProduct(name) != nullptr) {
+                cout << "A product with that name already exists.\n";
+                break;
+            }
+
+            cout << "Enter price: ";
+            cin >> price;
+            cout << "Enter rating (0 to 5): ";
+            cin >> rating;
+            cout << "Enter stock quantity: ";
+            cin >> quantity;
+            if (price < 0 || rating < 0 || rating > 5 || quantity < 0) {
+                cout << "Price and stock must be nonnegative; rating must be 0 to 5.\n";
+                break;
+            }
+
+            insert(productId, name, price, rating, quantity);
+            cout << "Product " << name << " added.\n";
+            break;
+        }
+        case 22: {
+            int productId;
+            cout << "Enter product ID to remove: ";
+            cin >> productId;
+            Product* productToRemove = searchProductHash(productId);
+            if (productToRemove == nullptr) {
+                cout << "Product not found.\n";
+                break;
+            }
+            string removedName = productToRemove->name;
+            removeProduct(productToRemove);
+            cout << "Product " << removedName << " removed.\n";
+            break;
+        }
+        case 23: {
+            int productId;
+            cout << "Enter product ID to update: ";
+            cin >> productId;
+            Product* existingProduct = searchProductHash(productId);
+            if (existingProduct == nullptr) {
+                cout << "Product not found.\n";
+                break;
+            }
+
+            Product updatedProduct = *existingProduct;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Enter new product name: ";
+            getline(cin, updatedProduct.name);
+            if (updatedProduct.name.empty() || normalizeProductKey(updatedProduct.name).empty()) {
+                cout << "Product name must contain letters.\n";
+                break;
+            }
+            Product* sameNameProduct = GetProduct(updatedProduct.name);
+            if (sameNameProduct != nullptr && sameNameProduct->id != productId) {
+                cout << "Another product already uses that name.\n";
+                break;
+            }
+
+            cout << "Enter new price: ";
+            cin >> updatedProduct.price;
+            cout << "Enter new rating (0 to 5): ";
+            cin >> updatedProduct.rating;
+            cout << "Enter new stock quantity: ";
+            cin >> updatedProduct.quantity;
+            if (updatedProduct.price < 0 || updatedProduct.rating < 0 ||
+                updatedProduct.rating > 5 || updatedProduct.quantity < 0) {
+                cout << "Price and stock must be nonnegative; rating must be 0 to 5.\n";
+                break;
+            }
+
+            removeProduct(existingProduct);
+            insert(updatedProduct.id, updatedProduct.name, updatedProduct.price,
+                   updatedProduct.rating, updatedProduct.quantity);
+            cout << "Product updated.\n";
+            break;
+        }
+        case 10: {
+            int productId;
+            int quantity;
+
+            cout << "Enter product ID to add: ";
+            cin >> productId;
+            Product* product = searchProductHash(productId);
+            if (product == nullptr) {
+                cout << "Product not found.\n";
+                break;
+            }
+
+            cout << "Enter quantity: ";
+            cin >> quantity;
+            if (quantity <= 0 ||
+                cart.getQuantity(productId) + quantity > orderManager.getStock(productId)) {
+                cout << "Quantity must be positive and within available stock.\n";
+                break;
+            }
+
+            cart.addItem(productId, quantity);
+            cout << quantity << " x " << product->name << " added to your cart.\n";
+            break;
+        }
+        case 11: {
+            int productId;
+            cout << "Enter product ID to remove from cart: ";
+            cin >> productId;
+            if (cart.removeItem(productId)) {
+                cout << "Product removed from your cart.\n";
+            } else {
+                cout << "That product is not in your cart.\n";
+            }
+            break;
+        }
+        case 12: {
+            vector<OrderItem> items = cart.getItems();
+            if (items.empty()) {
+                cout << "Your cart is empty.\n";
+                break;
+            }
+            cout << "Your cart:\n";
+            for (const OrderItem& item : items) {
+                Product* product = searchProductHash(item.productId);
+                cout << "  " << (product ? product->name : "Unknown product")
+                     << " (ID " << item.productId << "), quantity: "
+                     << item.quantity << "\n";
+            }
+            break;
+        }
+        case 13:
+            cout << (cart.undo() ? "Undid the last cart change.\n"
+                                 : "There is no cart change to undo.\n");
+            break;
+        case 14:
+            cout << (cart.redo() ? "Restored the undone cart change.\n"
+                                 : "There is no cart change to redo.\n");
+            break;
+        case 15: {
+            double minPrice;
+            double maxPrice;
+            cout << "Enter minimum price: ";
+            cin >> minPrice;
+            cout << "Enter maximum price: ";
+            cin >> maxPrice;
+            if (minPrice < 0 || maxPrice < minPrice) {
+                cout << "Enter a nonnegative minimum and a maximum no smaller than it.\n";
+                break;
+            }
+            vector<Product> matches = RangeSearchProduct(minPrice, maxPrice, false, true);
+            printProducts("Products in the price range", matches);
+            break;
+        }
+        case 16: {
+            vector<Product> ratedProducts = RangeSearchProduct(0, 5, true, false);
+            printProducts("Products sorted by rating (high to low)", ratedProducts);
+            break;
         }
         default:
             cout << "We will connect this option next.\n";

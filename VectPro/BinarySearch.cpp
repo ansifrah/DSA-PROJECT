@@ -9,11 +9,7 @@ pair<bool,int> BinarySearch(const vector<Product> &p, double key, bool searchByR
     {
         int mid = low + (high - low) / 2;
         double currentValue = searchByRating ? p[mid].rating : p[mid].price;
-        if (currentValue == key)
-        {
-            return {true, mid};
-        }
-        else if (currentValue > key)
+        if (currentValue >= key)
         {
             high = mid - 1;
         }
@@ -22,6 +18,14 @@ pair<bool,int> BinarySearch(const vector<Product> &p, double key, bool searchByR
             low = mid + 1;
         }
     }
+    if (low < static_cast<int>(p.size()))
+    {
+        double currentValue = searchByRating ? p[low].rating : p[low].price;
+        if (currentValue == key)
+        {
+            return {true, low};
+        }
+    }
+
     return {false, low - 1};
-    //The pair's first defines whether the key in present or not
 }
